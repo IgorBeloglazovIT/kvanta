@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" width="1100" height="580">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#021B46"/>
+      <stop offset="50%" stop-color="#022E75"/>
+      <stop offset="100%" stop-color="#0A3D91"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1C64F2"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#00091D" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <rect width="1100" height="580" rx="24" fill="url(#bgGrad)"/>
+
+  <!-- Header -->
+  <text x="54" y="64" fill="#FFFFFF" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="28" font-weight="700">КВАНТА — Офлайн математическая система для Android</text>
+  <text x="54" y="95" fill="#93C5FD" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="16">Символьные вычисления (SymPy) · Естественный русский язык · Пошаговая линейная алгебра · Интерактивные графики</text>
+
+  <!-- Phone 1: Equation & Graph -->
+  <g transform="translate(54, 125)" filter="url(#shadow)">
+    <rect width="305" height="415" rx="26" fill="#0F172A" stroke="#334155" stroke-width="2"/>
+    <rect x="14" y="16" width="277" height="383" rx="18" fill="#F8FAFC"/>
+    <!-- Top bar -->
+    <rect x="14" y="16" width="277" height="54" rx="18" fill="#022E75"/>
+    <text x="30" y="49" fill="#FFFFFF" font-family="Segoe UI, Arial" font-size="16" font-weight="700">Кванта</text>
+    <rect x="102" y="28" width="175" height="30" rx="9" fill="#FFFFFF"/>
+    <text x="112" y="48" fill="#0F172A" font-family="Segoe UI, Arial" font-size="12">реши x^2 - 5x + 6 = 0</text>
+
+    <!-- Main Result Card -->
+    <rect x="26" y="82" width="253" height="68" rx="12" fill="url(#accentGrad)"/>
+    <text x="38" y="102" fill="#DBEAFE" font-family="Segoe UI, Arial" font-size="11" font-weight="600">РЕШЕНИЕ УРАВНЕНИЯ</text>
+    <text x="38" y="133" fill="#FFFFFF" font-family="Cambria Math, Georgia, serif" font-size="22" font-weight="700">x₁ = 2,   x₂ = 3</text>
+
+    <!-- Plot Card -->
+    <rect x="26" y="160" width="253" height="158" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <text x="38" y="180" fill="#475569" font-family="Segoe UI, Arial" font-size="11" font-weight="600">ГРАФИК ФУНКЦИИ  y = x² − 5x + 6</text>
+    <!-- Axes -->
+    <line x1="40" y1="265" x2="265" y2="265" stroke="#94A3B8" stroke-width="1.2"/>
+    <line x1="95" y1="192" x2="95" y2="305" stroke="#94A3B8" stroke-width="1.2"/>
+    <!-- Parabola -->
+    <path d="M 115 195 Q 180 325 245 195" fill="none" stroke="#1C64F2" stroke-width="2.8"/>
+    <circle cx="156" cy="265" r="4" fill="#EF4444"/>
+    <circle cx="204" cy="265" r="4" fill="#EF4444"/>
+    <circle cx="180" cy="285" r="3.5" fill="#10B981"/>
+    <text x="148" y="257" fill="#0F172A" font-family="Segoe UI, Arial" font-size="10">(2; 0)</text>
+    <text x="198" y="257" fill="#0F172A" font-family="Segoe UI, Arial" font-size="10">(3; 0)</text>
+
+    <!-- Keyboard bar -->
+    <rect x="26" y="328" width="253" height="58" rx="10" fill="#EFF6FF"/>
+    <text x="38" y="346" fill="#1E40AF" font-family="Segoe UI, Arial" font-size="10" font-weight="700">Базовое   Функции   Логика   Матрицы   Лин. алгебра</text>
+    <rect x="36" y="354" width="34" height="24" rx="6" fill="#DBEAFE"/><text x="49" y="370" fill="#1E3A8A" font-family="Segoe UI" font-size="12" font-weight="700">^</text>
+    <rect x="76" y="354" width="34" height="24" rx="6" fill="#DBEAFE"/><text x="88" y="370" fill="#1E3A8A" font-family="Segoe UI" font-size="12" font-weight="700">√</text>
+    <rect x="116" y="354" width="34" height="24" rx="6" fill="#DBEAFE"/><text x="129" y="370" fill="#1E3A8A" font-family="Segoe UI" font-size="12" font-weight="700">π</text>
+    <rect x="156" y="354" width="44" height="24" rx="6" fill="#DBEAFE"/><text x="166" y="370" fill="#1E3A8A" font-family="Segoe UI" font-size="12" font-weight="700">син</text>
+    <rect x="206" y="354" width="62" height="24" rx="6" fill="#1C64F2"/><text x="216" y="370" fill="#FFFFFF" font-family="Segoe UI" font-size="11" font-weight="700">инт[a,b]</text>
+  </g>
+
+  <!-- Phone 2: Natural Russian Input & Trig Step-by-Step -->
+  <g transform="translate(397, 125)" filter="url(#shadow)">
+    <rect width="305" height="415" rx="26" fill="#0F172A" stroke="#334155" stroke-width="2"/>
+    <rect x="14" y="16" width="277" height="383" rx="18" fill="#0B1220"/>
+    <rect x="14" y="16" width="277" height="54" rx="18" fill="#022E75"/>
+    <text x="30" y="49" fill="#FFFFFF" font-family="Segoe UI, Arial" font-size="14" font-weight="700">Естественный ввод (RU)</text>
+
+    <rect x="26" y="82" width="253" height="54" rx="10" fill="#1E293B" stroke="#334155"/>
+    <text x="36" y="101" fill="#93C5FD" font-family="Segoe UI, Arial" font-size="10" font-weight="700">ЗАПРОС СЛОВАМИ</text>
+    <text x="36" y="121" fill="#F8FAFC" font-family="Segoe UI, Arial" font-size="11.5">«два синус квадрат икс минус синус икс − 1 = 0»</text>
+
+    <rect x="26" y="146" width="253" height="58" rx="10" fill="#1C64F2"/>
+    <text x="36" y="165" fill="#DBEAFE" font-family="Segoe UI, Arial" font-size="10" font-weight="700">ОТВЕТ СЕРИЯМИ (k ∈ ℤ)</text>
+    <text x="36" y="189" fill="#FFFFFF" font-family="Cambria Math, Georgia, serif" font-size="15" font-weight="700">x = π/2 + 2πk;  x = (−1)ᵏ⁺¹·π/6 + πk</text>
+
+    <rect x="26" y="214" width="253" height="172" rx="10" fill="#1E293B" stroke="#334155"/>
+    <text x="36" y="235" fill="#60A5FA" font-family="Segoe UI, Arial" font-size="11" font-weight="700">ПОШАГОВЫЙ ХОД РЕШЕНИЯ (trig.py)</text>
+    <text x="36" y="258" fill="#E2E8F0" font-family="Segoe UI, Arial" font-size="11.5">1. Распознано уравнение: 2·sin²(x) − sin(x) − 1 = 0</text>
+    <text x="36" y="281" fill="#E2E8F0" font-family="Segoe UI, Arial" font-size="11.5">2. Замена t = sin(x), где |t| ≤ 1:</text>
+    <text x="48" y="301" fill="#93C5FD" font-family="Cambria Math, serif" font-size="13">2t² − t − 1 = 0   ⇒   D = 9</text>
+    <text x="36" y="324" fill="#E2E8F0" font-family="Segoe UI, Arial" font-size="11.5">3. Корни: t₁ = 1,  t₂ = −1/2 (оба ∈ [−1; 1])</text>
+    <text x="36" y="347" fill="#E2E8F0" font-family="Segoe UI, Arial" font-size="11.5">4. Обратная замена для sin(x) = 1 и sin(x) = −1/2</text>
+    <text x="36" y="370" fill="#34D399" font-family="Segoe UI, Arial" font-size="11" font-weight="600">✓ Отбор корней на отрезке [a; b]</text>
+  </g>
+
+  <!-- Phone 3: Linear Algebra & Gauss / Determinants -->
+  <g transform="translate(740, 125)" filter="url(#shadow)">
+    <rect width="305" height="415" rx="26" fill="#0F172A" stroke="#334155" stroke-width="2"/>
+    <rect x="14" y="16" width="277" height="383" rx="18" fill="#F8FAFC"/>
+    <rect x="14" y="16" width="277" height="54" rx="18" fill="#022E75"/>
+    <text x="30" y="49" fill="#FFFFFF" font-family="Segoe UI, Arial" font-size="14" font-weight="700">Линейная алгебра · Гаусс</text>
+
+    <rect x="26" y="82" width="253" height="86" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="36" y="101" fill="#1E40AF" font-family="Segoe UI, Arial" font-size="10.5" font-weight="700">МАТРИЧНЫЙ ЗАПРОС</text>
+    <text x="36" y="124" fill="#0F172A" font-family="Consolas, monospace" font-size="12.5">гаусс [[1, 2, -1 | 2];</text>
+    <text x="36" y="142" fill="#0F172A" font-family="Consolas, monospace" font-size="12.5">       [2, -1, 3 | 9];</text>
+    <text x="36" y="160" fill="#0F172A" font-family="Consolas, monospace" font-size="12.5">       [3, 1, 2  | 11]]</text>
+
+    <rect x="26" y="178" width="253" height="122" rx="10" fill="#EFF6FF" stroke="#BFDBFE"/>
+    <text x="36" y="198" fill="#1D4ED8" font-family="Segoe UI, Arial" font-size="10.5" font-weight="700">ЭЛЕМЕНТАРНЫЕ ПРЕОБРАЗОВАНИЯ СТРОК</text>
+    <text x="36" y="220" fill="#0F172A" font-family="Cambria Math, serif" font-size="13">Шаг 1:  С₂ → С₂ − 2·С₁,   С₃ → С₃ − 3·С₁</text>
+    <text x="36" y="242" fill="#0F172A" font-family="Cambria Math, serif" font-size="13">Шаг 2:  С₃ → С₃ − С₂   ⇒   ранг(A) = ранг(Ā) = 2</text>
+    <text x="36" y="266" fill="#0F172A" font-family="Segoe UI, Arial" font-size="11.5">По т. Кронекера — Капелли система совместна,</text>
+    <text x="36" y="284" fill="#0F172A" font-family="Segoe UI, Arial" font-size="11.5">построена фундаментальная система решений (ФСР).</text>
+
+    <rect x="26" y="310" width="253" height="76" rx="10" fill="#022E75"/>
+    <text x="36" y="331" fill="#93C5FD" font-family="Segoe UI, Arial" font-size="10.5" font-weight="700">ВСТРОЕННЫЕ МОДУЛИ КУРСА (ЛЕКЦИИ 1–7)</text>
+    <text x="36" y="351" fill="#FFFFFF" font-family="Segoe UI, Arial" font-size="11.5">• Гаусс, ФСР, Крамер, ранг, модель Леонтьева</text>
+    <text x="36" y="371" fill="#FFFFFF" font-family="Segoe UI, Arial" font-size="11.5">• Определители, обратная матрица, комплексные числа</text>
+  </g>
+</svg>
