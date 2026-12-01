@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Кванта</string>
+    <string name="hint">Формула или задача словами</string>
+    <string name="compute">Вычислить</string>
+    <string name="home">Разделы</string>
+    <string name="clear">Очистить</string>
+    <string name="copied">Скопировано</string>
+    <string name="engine_loading">Ядро ещё загружается, подождите немного…</string>
+</resources>

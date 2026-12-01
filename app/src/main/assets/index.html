@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Кванта</title>
+<style>
+  :root {
+    --bg: #F3F6FD; --card: #FFFFFF; --text: #0F1B33; --muted: #5F6B85; --line: #E2E8F4;
+    --brand: #1C64F2; --navy: #022E75; --soft: #E8F0FF; --soft2: #D3E2FF; --hl: #FFF3C4;
+    --err: #D92D20; --err-soft: #FEF3F2; --shadow: 0 6px 24px rgba(16, 42, 102, .08);
+    --c1: #1C64F2; --c2: #F59E0B; --c3: #7A5AF8; --c4: #022E75;
+    --fill: rgba(28, 100, 242, .16); --grad: linear-gradient(135deg, #2A73FF 0%, #1C64F2 45%, #0B3C9C 100%);
+    --spring: cubic-bezier(.34, 1.56, .64, 1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0B1120; --card: #141C2F; --text: #E6ECF8; --muted: #93A1BD; --line: #24304A;
+      --brand: #6EA8FE; --navy: #C8DCFF; --soft: #1A2846; --soft2: #233559; --hl: #3A3418;
+      --err: #FDA29B; --err-soft: #3A1E1F; --shadow: 0 6px 24px rgba(0, 0, 0, .35);
+      --c1: #6EA8FE; --c2: #FDB022; --c3: #A48AFB; --c4: #C8DCFF;
+      --fill: rgba(110, 168, 254, .2); --grad: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 55%, #102C6B 100%);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 "Google Sans", "Product Sans", Roboto, system-ui, sans-serif; }
+  button { font: inherit; color: inherit; }
+  .view { padding: 6px 14px 40px; }
+  .hidden { display: none !important; }
+
+  /* ---------- анимации ---------- */
+  @keyframes rise { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+  @keyframes pop { 0% { opacity: 0; transform: scale(.8); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  .anim { animation: rise .5s var(--spring) both; }
+  .press { transition: transform .18s var(--spring); }
+  .press:active { transform: scale(.94); }
+
+  /* ---------- главный экран ---------- */
+  .hero { margin: 8px 4px 16px; }
+  .hero h1 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 800; color: var(--navy); letter-spacing: -.01em; }
+  .hero p { margin: 4px 0 0; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tile { position: relative; text-align: left; border: 0; background: var(--card); border-radius: 22px;
+    padding: 16px 14px 14px; box-shadow: var(--shadow); min-height: 128px; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; }
+  .tile.wide { flex-direction: row; align-items: center; }
+  .tile.wide { grid-column: span 2; min-height: 0; display: flex; align-items: center; gap: 14px; }
+  .tile::after { content: ""; position: absolute; right: -28px; top: -28px; width: 90px; height: 90px;
+    border-radius: 50%; background: var(--soft); opacity: .7; }
+  .ico { position: relative; z-index: 1; width: 48px; height: 48px; border-radius: 16px; background: var(--grad);
+    color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800;
+    font-size: 17px; box-shadow: 0 6px 14px rgba(28, 100, 242, .3); flex: none; }
+  .tile .t { position: relative; z-index: 1; margin-top: 12px; font-weight: 700; font-size: 15.5px; line-height: 1.25; }
+  .tile.wide .t { margin-top: 0; }
+  .tile .s { position: relative; z-index: 1; color: var(--muted); font-size: 12.5px; margin-top: 3px; line-height: 1.3; }
+
+  /* ---------- раздел ---------- */
+  .back { display: inline-flex; align-items: center; gap: 4px; border: 0; background: var(--soft); color: var(--brand);
+    border-radius: 999px; padding: 7px 14px 7px 10px; font-weight: 700; margin: 4px 0 12px; }
+  .sec-head { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  .sec-head h2 { margin: 0; font-size: 22px; font-weight: 800; color: var(--navy); line-height: 1.2; }
+  .note { color: var(--muted); margin: 6px 2px 14px; }
+  .ex { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px;
+    border: 0; background: var(--card); border-radius: 18px; padding: 14px 16px; margin-bottom: 9px;
+    box-shadow: var(--shadow); text-align: left; font-size: 15px; }
+  details.grp { margin-bottom: 10px; }
+  details.grp summary { list-style: none; display: flex; align-items: center; justify-content: space-between;
+    background: var(--grad); color: #fff; border-radius: 18px; padding: 13px 16px; font-weight: 800;
+    box-shadow: 0 8px 20px rgba(28, 100, 242, .25); margin-bottom: 9px; cursor: pointer; }
+  details.grp summary::-webkit-details-marker { display: none; }
+  details.grp summary .chev { background: rgba(255,255,255,.2); color: #fff; }
+  details.grp[open] summary .chev { transform: rotate(180deg); }
+  details.grp .ex { word-break: break-word; }
+  .ex .arr { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--soft); color: var(--brand);
+    display: flex; align-items: center; justify-content: center; font-weight: 800; }
+
+  /* ---------- результаты ---------- */
+  .qbar { display: flex; align-items: center; gap: 8px; margin: 2px 0 12px; }
+  .qbar .back { margin: 0; flex: none; }
+  .qtext { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+  .card { background: var(--card); border-radius: 22px; box-shadow: var(--shadow); margin-bottom: 12px; overflow: hidden; }
+  .card-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 13px 16px 0; }
+  .card-t { font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--brand); }
+  .card-b { padding: 6px 16px 14px; }
+  .input .card-b { padding-top: 2px; }
+  .input .card-t { color: var(--muted); }
+
+  .main { background: var(--grad); color: #fff; box-shadow: 0 12px 30px rgba(28, 100, 242, .35); position: relative; }
+  .main::before { content: ""; position: absolute; right: -60px; top: -60px; width: 180px; height: 180px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.18); }
+  .main::after { content: ""; position: absolute; right: 26px; top: 40px; width: 10px; height: 10px; border-radius: 50%;
+    background: rgba(255,255,255,.55); }
+  .main .card-t { color: rgba(255,255,255,.8); }
+  .main .card-b { position: relative; z-index: 1; padding: 6px 18px 16px; }
+  .main math { font-size: 1.55em; }
+  .main .formula { font-size: 1.35em; }
+  .main .text { font-size: 1.15em; font-weight: 600; }
+  .main table th { color: rgba(255,255,255,.75); } .main table td { border-color: rgba(255,255,255,.18); }
+  .main td.hl, .main th.hl { background: rgba(255,255,255,.18); }
+
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .act { border: 0; border-radius: 999px; padding: 8px 14px; font-size: 13.5px; font-weight: 700;
+    background: var(--soft); color: var(--brand); display: inline-flex; align-items: center; gap: 6px; }
+  .main .act { background: rgba(255,255,255,.18); color: #fff; }
+
+  .extra .card-h { padding: 14px 16px; cursor: pointer; }
+  .chev { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--soft); color: var(--brand);
+    display: flex; align-items: center; justify-content: center; transition: transform .35s var(--spring); }
+  .extra.open .chev { transform: rotate(180deg); }
+  .collapse { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s var(--spring); }
+  .collapse > div { overflow: hidden; }
+  .extra.open .collapse { grid-template-rows: 1fr; }
+  .extra .card-b { padding-top: 0; }
+
+  .card.error { background: var(--err-soft); }
+  .card.error .card-t { color: var(--err); }
+
+  .blk { margin: 6px 0; }
+  .math { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  math { font-size: 1.22em; font-family: "Noto Sans Math", "STIX Two Math", math; }
+  .formula { font-size: 1.1em; overflow-x: auto; white-space: nowrap; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 2px 0; }
+  th, td { padding: 5px 12px; text-align: center; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 700; font-size: 12.5px; }
+  td.hl, th.hl { background: var(--hl); font-weight: 700; border-radius: 4px; }
+  table.kv td { text-align: left; } table.kv td:last-child { font-weight: 600; }
+  .plain-fallback { white-space: pre-wrap; }
+
+  /* ---------- графики ---------- */
+  .plotwrap { position: relative; }
+  canvas.plot { width: 100%; display: block; touch-action: pan-y; border-radius: 14px; }
+  .ptools { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+  .legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  .hint { font-size: 12px; color: var(--muted); }
+  #fs { position: fixed; inset: 0; background: var(--card); z-index: 50; display: flex; flex-direction: column;
+    animation: fade .25s both; }
+  #fs .fsc { flex: 1; position: relative; min-height: 0; }
+  #fs canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; border-radius: 0; }
+  #fs .fsbar { display: flex; gap: 8px; padding: 10px 12px; align-items: center; }
+  #fs .fsbar .sp { flex: 1; font-weight: 700; color: var(--navy); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+
+  /* ---------- шаги решения (линейная алгебра) ---------- */
+  .step { position: relative; padding: 12px 0 12px 42px; border-top: 1px solid var(--line); }
+  .step:first-child { border-top: 0; padding-top: 4px; }
+  .step .num { position: absolute; left: 0; top: 12px; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--grad); color: #fff; font-weight: 800; font-size: 13.5px; display: flex;
+    align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(28, 100, 242, .25); }
+  .step:first-child .num { top: 4px; }
+  .step .st { font-weight: 800; color: var(--navy); line-height: 1.3; margin: 4px 0 2px; }
+  .step .text { color: var(--text); font-size: 14px; }
+  .step .formula { white-space: normal; color: var(--brand); font-weight: 700; font-size: 1em; margin-top: 8px; }
+  .step math { font-size: 1.04em; }
+  .step .links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .lnk { border: 0; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700;
+    background: var(--soft); color: var(--brand); display: inline-flex; align-items: center; gap: 5px; text-align: left; }
+  .lnk.ext { background: transparent; border: 1.5px solid var(--soft2); }
+  canvas.cplane { width: 100%; display: block; border-radius: 14px; touch-action: pan-y; }
+
+  /* ---------- загрузка ---------- */
+  #loading { position: fixed; inset: 0; z-index: 40; background: var(--bg); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 24px; text-align: center; animation: fade .2s both; }
+  .lg { position: relative; width: 132px; height: 132px; margin-bottom: 22px; }
+  .lg img { position: absolute; inset: 22px; width: 88px; height: 88px; animation: floaty 2.4s ease-in-out infinite; }
+  .orbit { position: absolute; inset: 0; border-radius: 50%; border: 2px dashed var(--soft2); animation: spin 6s linear infinite; }
+  .orbit::after { content: ""; position: absolute; top: -7px; left: 50%; width: 12px; height: 12px; margin-left: -6px;
+    border-radius: 50%; background: var(--brand); box-shadow: 0 0 12px var(--brand); }
+  .orbit.o2 { inset: 14px; border-style: solid; border-color: transparent; border-top-color: var(--brand); animation-duration: 1.1s; }
+  .orbit.o2::after { display: none; }
+  #loadq { color: var(--muted); font-size: 13px; max-width: 320px; overflow-wrap: anywhere; margin-bottom: 4px; }
+  #loadmsg { font-weight: 800; font-size: 18px; color: var(--navy); }
+  .fact { margin-top: 22px; max-width: 340px; background: var(--card); border-radius: 18px; padding: 14px 16px;
+    box-shadow: var(--shadow); font-size: 14px; color: var(--text); animation: rise .5s var(--spring) both; }
+  .fact b { display: block; color: var(--brand); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div id="home" class="view hidden"></div>
+<div id="section" class="view hidden"></div>
+<div id="results" class="view hidden"></div>
+<div id="loading">
+  <div class="lg">
+    <div class="orbit"></div><div class="orbit o2"></div>
+    <picture>
+      <source srcset="logo_light.png" media="(prefers-color-scheme: dark)">
+      <img src="logo.png" alt="">
+    </picture>
+  </div>
+  <div id="loadq"></div>
+  <div id="loadmsg">Загрузка…</div>
+  <div class="fact" id="fact"></div>
+</div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const HAS_MATHML = typeof window.MathMLElement === 'function';
+const CSSV = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const A = window.Android || {
+  run: q => console.log('run', q), copy: t => console.log('copy', t), use: t => console.log('use', t),
+  replot: (id, p) => console.log('replot', id), fullscreen: f => console.log('fs', f),
+  theory: k => console.log('theory', k), openUrl: u => console.log('url', u),
+};
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+let HOME = null, view = 'loading', prevView = 'home';
+
+/* ---------- факты для экрана загрузки ---------- */
+const FACTS = [
+  'Число π вычислено с точностью более 100 триллионов знаков, но для расчётов в космосе NASA хватает 15.',
+  'Знак «=» придумал валлиец Роберт Рекорд в 1557 году: «нет ничего равнее двух параллельных отрезков».',
+  'Сумма всех чисел на рулетке казино 1 + 2 + … + 36 равна 666.',
+  'Если перемешать колоду из 36 карт, такой порядок почти наверняка ещё никогда не встречался: вариантов 36! ≈ 3,7·10⁴¹.',
+  'e^(iπ) + 1 = 0 — формула Эйлера связывает пять главных констант математики.',
+  'Ноль как число впервые описал индийский математик Брахмагупта в VII веке.',
+  'В комнате из 23 человек вероятность совпадения дней рождения больше 50%.',
+  'Слово «алгоритм» происходит от имени учёного аль-Хорезми, жившего в IX веке.',
+  'Простых чисел бесконечно много — это доказал Евклид около 300 года до н. э.',
+  'Джордж Буль создал алгебру логики в 1847 году — на ней работают все компьютеры.',
+  'Иван Жегалкин в 1927 году показал, что любую логическую функцию можно записать многочленом по модулю 2.',
+  'Последняя теорема Ферма ждала доказательства 358 лет — до работы Эндрю Уайлса в 1994 году.',
+  'Лента Мёбиуса имеет только одну сторону и один край.',
+  'Число 1729 — наименьшее, которое можно записать как сумму двух кубов двумя способами.',
+  'Китайской теореме об остатках больше 1500 лет: её описал Сунь-цзы в III–V веке.',
+  'Знак интеграла ∫ — это вытянутая буква S от латинского summa. Его ввёл Лейбниц.',
+];
+let factTimer = null, factIdx = Math.floor(Math.random() * FACTS.length);
+function showFact() {
+  const f = $('fact');
+  f.innerHTML = '<b>Знаете ли вы?</b>' + esc(FACTS[factIdx % FACTS.length]);
+  f.style.animation = 'none'; void f.offsetWidth; f.style.animation = '';
+  factIdx++;
+}
+
+function setView(v) {
+  for (const id of ['home', 'section', 'results']) $(id).classList.toggle('hidden', id !== v);
+  if (v !== 'loading') { $('loading').classList.add('hidden'); clearInterval(factTimer); factTimer = null; }
+  if (view !== v && view !== 'loading') prevView = view;
+  view = v;
+  window.scrollTo(0, 0);
+}
+
+/* вызывается из Kotlin */
+function showStatus(msg) {
+  $('loadq').textContent = '';
+  $('loadmsg').textContent = msg;
+  $('loading').classList.remove('hidden');
+  showFact();
+  clearInterval(factTimer); factTimer = setInterval(showFact, 5000);
+}
+let loadTimer = null;
+function showLoading(q) {
+  clearTimeout(loadTimer);
+  // короткие вычисления не мигают экраном загрузки
+  loadTimer = setTimeout(() => {
+    $('loadq').textContent = q;
+    $('loadmsg').textContent = 'Считаю…';
+    $('loading').classList.remove('hidden');
+    showFact();
+    clearInterval(factTimer); factTimer = setInterval(showFact, 5000);
+  }, 350);
+}
+function handleBack() {
+  if (closeFullscreen()) return true;
+  if (view === 'section') { setView('home'); return true; }
+  if (view === 'results' && RSTACK.length) { const r = RSTACK.pop(); render(r.json, true); window.scrollTo(0, r.y); return true; }
+  if (view === 'results') { setView(prevView === 'section' ? 'section' : 'home'); return true; }
+  return false;
+}
+/* страница теории открывается поверх результата; «Назад» возвращает к решению */
+let RSTACK = [], LAST = null;
+function openTheory(key) {
+  if (LAST) RSTACK.push({ json: LAST, y: window.scrollY });
+  A.theory(key);
+}
+function renderTheory(json) { render(json, true); }
+
+/* ---------- главный экран ---------- */
+function showHome(json) {
+  if (json) HOME = JSON.parse(json);
+  clearTimeout(loadTimer);
+  const el = $('home');
+  const tiles = HOME.tiles;
+  let h = '<div class="hero anim"><h1>Что посчитаем?</h1><p>Пишите формулой или словами — по-русски.</p></div><div class="grid">';
+  tiles.forEach((t, i) => {
+    const wide = (i === tiles.length - 1 && tiles.length % 2 === 1) || t.title === 'Пишите словами';
+    h += `<button class="tile press anim${wide ? ' wide' : ''}" style="animation-delay:${60 + i * 35}ms" data-i="${i}">
+      <div class="ico">${esc(t.icon)}</div><div><div class="t">${esc(t.title)}</div><div class="s">${esc(t.sub)}</div></div></button>`;
+  });
+  el.innerHTML = h + '</div>';
+  el.querySelectorAll('.tile').forEach(b => b.onclick = () => showSection(+b.dataset.i));
+  setView('home');
+}
+
+function showSection(i) {
+  const t = HOME.tiles[i];
+  const el = $('section');
+  let h = `<button class="back press" id="bk">‹ Разделы</button>
+    <div class="sec-head anim"><div class="ico">${esc(t.icon)}</div><h2>${esc(t.title)}</h2></div>`;
+  if (t.note) h += `<div class="note anim">${esc(t.note)}</div>`;
+  t.examples.forEach((q, k) => {
+    h += `<button class="ex press anim" style="animation-delay:${80 + k * 40}ms" data-q="${esc(q)}"><span>${esc(q)}</span><span class="arr">→</span></button>`;
+  });
+  (t.groups || []).forEach((g, gi) => {
+    h += `<details class="grp anim" style="animation-delay:${80 + gi * 50}ms"${gi === 0 ? ' open' : ''}><summary><span>${esc(g.title)}</span><span class="chev">⌄</span></summary>`;
+    g.examples.forEach(q => {
+      h += `<button class="ex press" data-q="${esc(q)}"><span>${esc(q)}</span><span class="arr">→</span></button>`;
+    });
+    h += '</details>';
+  });
+  if (t.table) h += `<div class="card anim"><div class="card-b" style="padding-top:12px">${tableHTML(t.table.head, t.table.rows, null, true)}</div></div>`;
+  el.innerHTML = h;
+  $('bk').onclick = () => setView('home');
+  el.querySelectorAll('.ex').forEach(b => b.onclick = () => A.run(b.dataset.q));
+  setView('section');
+}
+
+/* ---------- результаты ---------- */
+function fixMathML(root) {
+  const NS = 'http://www.w3.org/1998/Math/MathML';
+  let f;
+  while ((f = root.querySelector('mfenced'))) {
+    const open = f.getAttribute('open') ?? '(', close = f.getAttribute('close') ?? ')';
+    const seps = (f.getAttribute('separators') ?? ',').replace(/\s/g, '');
+    const row = document.createElementNS(NS, 'mrow');
+    const mo = (t, form) => {
+      const m = document.createElementNS(NS, 'mo'); m.textContent = t;
+      if (form) { m.setAttribute('form', form); m.setAttribute('fence', 'true'); }
+      m.setAttribute('lspace', '0'); m.setAttribute('rspace', form ? '0' : '0.2em');
+      return m;
+    };
+    if (open) row.appendChild(mo(open, 'prefix'));
+    Array.from(f.children).forEach((k, i) => {
+      if (i > 0 && seps) row.appendChild(mo(seps[Math.min(i - 1, seps.length - 1)]));
+      row.appendChild(k);
+    });
+    if (close) row.appendChild(mo(close, 'postfix'));
+    f.replaceWith(row);
+  }
+  root.querySelectorAll('mo').forEach(m => { if (m.textContent === '-') m.textContent = '−'; });
+  root.querySelectorAll('mtd').forEach(td => {
+    td.style.paddingTop = td.style.paddingBottom = '3px';
+    if (!td.style.paddingLeft) td.style.paddingLeft = '8px';
+    td.style.paddingRight = '8px';
+  });
+}
+
+function tableHTML(head, rows, hl, forceKv) {
+  const kv = forceKv || (head.length === 2 && hl == null && !/^[01]$/.test(String(rows[0]?.[1])));
+  let h = '<div class="scroll"><table' + (kv ? ' class="kv"' : '') + '><thead><tr>';
+  head.forEach((c, i) => h += '<th' + (i === hl ? ' class="hl"' : '') + '>' + esc(c) + '</th>');
+  h += '</tr></thead><tbody>';
+  for (const r of rows) {
+    h += '<tr>';
+    r.forEach((c, i) => h += '<td' + (i === hl ? ' class="hl"' : '') + '>' + esc(c) + '</td>');
+    h += '</tr>';
+  }
+  return h + '</tbody></table></div>';
+}
+
+let PLOTS = {}, plotSeq = 0;
+
+function render(json, keepStack) {
+  clearTimeout(loadTimer);
+  let data;
+  try { data = JSON.parse(json); } catch (e) { return; }
+  if (!keepStack) RSTACK = [];
+  LAST = json;
+  PLOTS = {};
+  const el = $('results');
+  el.innerHTML = '';
+  const bar = document.createElement('div');
+  bar.className = 'qbar anim';
+  bar.innerHTML = '<button class="back press">‹ Разделы</button>';
+  bar.querySelector('button').onclick = () => setView('home');
+  el.appendChild(bar);
+  let d = 0;
+  const ORDER = { error: 0, input: 1, main: 2, plot: 3, extra: 4 };
+  const pods = data.pods.map((p, i) => [p, i])
+    .sort((a, b) => (ORDER[a[0].role] ?? 4) - (ORDER[b[0].role] ?? 4) || a[1] - b[1]).map(x => x[0]);
+  for (const pod of pods) {
+    const card = renderPod(pod);
+    card.classList.add('anim');
+    card.style.animationDelay = (d++ * 70) + 'ms';
+    el.appendChild(card);
+  }
+  setView('results');
+}
+
+function actions(pod, isMain) {
+  if (!pod.plain || pod.role === 'error') return null;
+  const box = document.createElement('div');
+  box.className = 'acts';
+  const c = document.createElement('button');
+  c.className = 'act press'; c.innerHTML = '⧉ Копировать';
+  c.onclick = e => { e.stopPropagation(); A.copy(pod.plain); };
+  const u = document.createElement('button');
+  u.className = 'act press'; u.innerHTML = '↳ Посчитать с этим';
+  u.onclick = e => { e.stopPropagation(); A.use(usable(pod.plain)); };
+  box.append(c, u);
+  return box;
+}
+/* «x₁ = 2; x₂ = 3» → «2»; «x = …» → правая часть — удобно подставлять дальше */
+function usable(t) {
+  let s = String(t).split('\n')[0];
+  if (/;/.test(s) && !/[≡]/.test(s)) s = s.split(';')[0];
+  s = s.replace(/^\s*[a-zA-Zα-ωλ]\s*[₀-₉]*\s*[=≈]\s*/, '').replace(/^≈\s*/, '');
+  return s.trim();
+}
+
+function renderPod(pod) {
+  const role = pod.role || 'extra';
+  const card = document.createElement('section');
+  card.className = 'card ' + role;
+  const single = pod.blocks.filter(b => b.t === 'math').length === 1;
+  const body = document.createElement('div');
+  body.className = 'card-b';
+  for (const b of pod.blocks) body.appendChild(renderBlock(b, single ? pod.plain : '', pod));
+  const head = document.createElement('div');
+  head.className = 'card-h';
+  head.innerHTML = `<div class="card-t">${esc(role === 'input' ? 'Вы ввели · ' + pod.title : pod.title)}</div>`;
+  if (role === 'extra') {
+    head.insertAdjacentHTML('beforeend', '<div class="chev">⌄</div>');
+    const col = document.createElement('div'); col.className = 'collapse';
+    const inner = document.createElement('div');
+    inner.appendChild(body);
+    const acts = actions(pod); if (acts) body.appendChild(acts);
+    col.appendChild(inner);
+    head.onclick = () => card.classList.toggle('open');
+    if (pod.open) card.classList.add('open');
+    card.append(head, col);
+  } else {
+    if (role === 'main') { const acts = actions(pod, true); if (acts) body.appendChild(acts); }
+    card.append(head, body);
+  }
+  return card;
+}
+
+function renderBlock(b, plain, pod) {
+  let d = document.createElement('div');
+  switch (b.t) {
+    case 'math':
+      d.className = 'blk math';
+      if (HAS_MATHML) { d.innerHTML = '<math displaystyle="true">' + b.v + '</math>'; fixMathML(d); }
+      else d.innerHTML = '<div class="plain-fallback">' + esc(plain || '') + '</div>';
+      return d;
+    case 'formula': d.className = 'blk formula'; d.textContent = b.v; return d;
+    case 'text': d.className = 'blk text'; d.textContent = b.v; return d;
+    case 'table': d.className = 'blk'; d.innerHTML = tableHTML(b.head, b.rows, b.hl); return d;
+    case 'plot': return plotBlock(b, pod);
+    case 'bars': return barsBlock(b);
+    case 'step': return stepBlock(b, pod);
+    case 'cplane': return cplaneBlock(b);
+    case 'link': {
+      const a = document.createElement('button'); a.className = 'lnk ext press';
+      a.textContent = '↗ ' + (b.label || b.v); a.onclick = () => A.openUrl(b.v);
+      d.className = 'blk'; d.appendChild(a); return d;
+    }
+    case 'examples':
+      d.className = 'blk';
+      for (const q of b.v) {
+        const btn = document.createElement('button');
+        btn.className = 'ex press'; btn.innerHTML = `<span>${esc(q)}</span><span class="arr">→</span>`;
+        btn.onclick = () => A.run(q); d.appendChild(btn);
+      }
+      return d;
+  }
+  d.textContent = JSON.stringify(b); return d;
+}
+
+/* ---------- шаг решения ---------- */
+function stepBlock(b, pod) {
+  const d = document.createElement('div'); d.className = 'step';
+  d.innerHTML = `<div class="num">${b.n}</div><div class="st">${esc(b.title)}</div>`;
+  const single = b.blocks.filter(x => x.t === 'math').length === 1;
+  for (const x of b.blocks) d.appendChild(renderBlock(x, '', pod));
+  if (b.topic) {
+    const l = document.createElement('div'); l.className = 'links';
+    const t = document.createElement('button'); t.className = 'lnk press';
+    t.textContent = '📘 Подробнее: ' + b.tt; t.onclick = e => { e.stopPropagation(); openTheory(b.topic); };
+    l.appendChild(t);
+    if (b.url) {
+      const w = document.createElement('button'); w.className = 'lnk ext press';
+      w.textContent = '↗ Википедия'; w.onclick = e => { e.stopPropagation(); A.openUrl(b.url); };
+      l.appendChild(w);
+    }
+    d.appendChild(l);
+  }
+  return d;
+}
+
+/* ---------- комплексная плоскость ---------- */
+function cplaneBlock(b) {
+  const wrap = document.createElement('div'); wrap.className = 'blk';
+  const cv = document.createElement('canvas'); cv.className = 'cplane';
+  wrap.appendChild(cv);
+  let prog = 0;
+  const pts = b.pts || [];
+  let m = Math.max(1, ...pts.map(p => Math.max(Math.abs(p.re), Math.abs(p.im))), b.circle || 0) * 1.3;
+  const draw = () => {
+    if (!cv.isConnected && prog === 1) return;
+    const [ctx, W, H] = setupCanvas(cv, 260);
+    const cx = W / 2, cy = H / 2, sc = Math.min(W, H) / 2 / m;
+    const X = x => cx + x * sc, Y = y => cy - y * sc;
+    const muted = CSSV('--muted'), line = CSSV('--line'), brand = CSSV('--c1'), acc = CSSV('--c2');
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = CSSV('--soft'); ctx.globalAlpha = .35; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+    const st = niceStep(2 * m, 8);
+    ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = muted;
+    for (let v = Math.ceil(-m * 2 / st) * st; v <= m * 2; v += st) {
+      if (X(v) >= 0 && X(v) <= W) { ctx.beginPath(); ctx.moveTo(X(v), 0); ctx.lineTo(X(v), H); ctx.stroke(); }
+      if (Y(v) >= 0 && Y(v) <= H) { ctx.beginPath(); ctx.moveTo(0, Y(v)); ctx.lineTo(W, Y(v)); ctx.stroke(); }
+      if (Math.abs(v) > st / 2) {
+        ctx.textAlign = 'center'; if (X(v) > 10 && X(v) < W - 10) ctx.fillText(fmtNum(v, st), X(v), cy + 14);
+        ctx.textAlign = 'right'; if (Y(v) > 10 && Y(v) < H - 10) ctx.fillText(fmtNum(v, st), cx - 4, Y(v) + 4);
+      }
+    }
+    ctx.strokeStyle = muted; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
+    ctx.fillStyle = muted; ctx.textAlign = 'left'; ctx.fillText('Re', W - 20, cy - 6); ctx.fillText('Im', cx + 6, 12);
+    if (b.circle) {
+      ctx.setLineDash([5, 4]); ctx.strokeStyle = acc; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy, b.circle * sc, 0, 2 * Math.PI * prog); ctx.stroke(); ctx.setLineDash([]);
+    }
+    if (b.poly && pts.length > 2) {
+      const sorted = pts.slice().sort((p, q) => Math.atan2(p.im, p.re) - Math.atan2(q.im, q.re));
+      ctx.strokeStyle = brand; ctx.globalAlpha = .55 * prog; ctx.lineWidth = 2; ctx.beginPath();
+      sorted.forEach((p, i) => i ? ctx.lineTo(X(p.re), Y(p.im)) : ctx.moveTo(X(p.re), Y(p.im)));
+      ctx.closePath(); ctx.stroke(); ctx.fillStyle = CSSV('--fill'); ctx.fill(); ctx.globalAlpha = 1;
+    }
+    for (const p of pts) {
+      const x = X(p.re * prog), y = Y(p.im * prog);
+      if (b.vec) {
+        ctx.strokeStyle = brand; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke();
+        if (b.angle != null && prog === 1) {
+          ctx.strokeStyle = acc; ctx.lineWidth = 1.5; ctx.beginPath();
+          ctx.arc(cx, cy, 18, 0, -b.angle, b.angle > 0); ctx.stroke();
+          ctx.fillStyle = acc; ctx.textAlign = 'left'; ctx.fillText('φ', cx + 22 * Math.cos(b.angle / 2), cy - 22 * Math.sin(b.angle / 2));
+        }
+      }
+      ctx.fillStyle = brand; ctx.beginPath(); ctx.arc(x, y, 5, 0, 2 * Math.PI); ctx.fill();
+      ctx.strokeStyle = CSSV('--card'); ctx.lineWidth = 2; ctx.stroke();
+      if (prog === 1) {
+        ctx.fillStyle = CSSV('--text'); ctx.font = '600 12px system-ui, sans-serif';
+        ctx.textAlign = p.re >= 0 ? 'left' : 'right';
+        ctx.fillText(p.lab, x + (p.re >= 0 ? 8 : -8), y + (p.im >= 0 ? -8 : 16));
+        ctx.font = '11px system-ui, sans-serif';
+      }
+    }
+  };
+  const t0 = performance.now();
+  const step = t => { prog = Math.min(1, (t - t0) / 700); prog = 1 - Math.pow(1 - prog, 3); draw(); if (prog < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+  window.addEventListener('resize', draw);
+  return wrap;
+}
+
+/* ---------- графики ---------- */
+function niceStep(range, target) {
+  const raw = range / target, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+  return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p;
+}
+function fmtNum(v, step) {
+  if (Math.abs(v) < step * 1e-6) return '0';
+  const dec = Math.max(0, -Math.floor(Math.log10(step)));
+  return v.toFixed(Math.min(dec, 6)).replace('-', '−').replace('.', ',');
+}
+const fmtPt = v => (+v.toPrecision(6)).toString().replace('-', '−').replace('.', ',');
+
+function plotBlock(b, pod) {
+  const id = 'p' + (++plotSeq);
+  const P = PLOTS[id] = {
+    id, data: b, view: { xmin: b.xmin, xmax: b.xmax, ymin: b.ymin, ymax: b.ymax },
+    home: { xmin: b.xmin, xmax: b.xmax, ymin: b.ymin, ymax: b.ymax }, title: pod.title, progress: 0, sel: null,
+  };
+  const wrap = document.createElement('div'); wrap.className = 'blk plotwrap';
+  const cv = document.createElement('canvas'); cv.className = 'plot';
+  wrap.appendChild(cv);
+  P.cv = cv; P.h = 250;
+  const colors = ['--c1', '--c2', '--c3', '--c4'].map(CSSV);
+  if (b.series.length > 1 || (b.marks && b.marks.length)) {
+    const lg = document.createElement('div'); lg.className = 'legend';
+    if (b.series.length > 1) b.series.forEach((s, i) =>
+      lg.insertAdjacentHTML('beforeend', `<span><i style="background:${colors[i % 4]}"></i>${esc(s.label)}</span>`));
+    const kinds = new Set((b.marks || []).map(m => m.kind));
+    if (kinds.has('root')) lg.insertAdjacentHTML('beforeend', '<span>● нули</span>');
+    if (kinds.has('max') || kinds.has('min')) lg.insertAdjacentHTML('beforeend', '<span>▲▼ экстремумы</span>');
+    if (kinds.has('cross')) lg.insertAdjacentHTML('beforeend', '<span>◆ пересечения</span>');
+    wrap.appendChild(lg);
+  }
+  const tools = document.createElement('div'); tools.className = 'ptools';
+  tools.innerHTML = '<button class="act press" data-a="fs">⤢ На весь экран</button><button class="act press" data-a="reset">⟲ Сбросить</button><span class="hint">Двумя пальцами — масштаб</span>';
+  tools.querySelector('[data-a=fs]').onclick = () => openFullscreen(id);
+  tools.querySelector('[data-a=reset]').onclick = () => resetView(P);
+  wrap.appendChild(tools);
+  attachGestures(P, cv, false);
+  // анимация «рисования»
+  const t0 = performance.now();
+  const step = t => {
+    P.progress = Math.min(1, (t - t0) / 800);
+    drawPlot(P);
+    if (P.progress < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  window.addEventListener('resize', () => drawPlot(P));
+  return wrap;
+}
+
+function setupCanvas(cv, cssH) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth || 320, h = cssH || cv.clientHeight || 300;
+  if (cssH) cv.style.height = cssH + 'px';
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return [ctx, w, h];
+}
+
+function drawPlot(P, cvOverride) {
+  const cv = cvOverride || P.cv;
+  if (!cv.isConnected) return;
+  const [ctx, W, H] = setupCanvas(cv, cvOverride ? null : P.h);
+  const b = P.data, v = P.view;
+  const L = 6, R = 6, T = 8, B = 22;
+  const X = x => L + (x - v.xmin) / (v.xmax - v.xmin) * (W - L - R);
+  const Y = y => T + (v.ymax - y) / (v.ymax - v.ymin) * (H - T - B);
+  const muted = CSSV('--muted'), line = CSSV('--line'), text = CSSV('--text');
+  const colors = ['--c1', '--c2', '--c3', '--c4'].map(CSSV);
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = CSSV('--soft'); ctx.globalAlpha = .35; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+  ctx.font = '11px system-ui, sans-serif';
+  const sx = niceStep(v.xmax - v.xmin, W / 70), sy = niceStep(v.ymax - v.ymin, H / 45);
+  ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.fillStyle = muted;
+  for (let x = Math.ceil(v.xmin / sx) * sx; x <= v.xmax; x += sx) {
+    ctx.beginPath(); ctx.moveTo(X(x), T); ctx.lineTo(X(x), H - B); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillText(fmtNum(x, sx), X(x), H - 6);
+  }
+  const yAxisX = (v.xmin < 0 && v.xmax > 0) ? X(0) : L;
+  for (let y = Math.ceil(v.ymin / sy) * sy; y <= v.ymax; y += sy) {
+    ctx.beginPath(); ctx.moveTo(L, Y(y)); ctx.lineTo(W - R, Y(y)); ctx.stroke();
+    if (Math.abs(y) > sy * 1e-6) { ctx.textAlign = 'left'; ctx.fillText(fmtNum(y, sy), yAxisX + 4, Y(y) - 3); }
+  }
+  ctx.strokeStyle = muted; ctx.lineWidth = 1.3;
+  if (v.ymin < 0 && v.ymax > 0) { ctx.beginPath(); ctx.moveTo(L, Y(0)); ctx.lineTo(W - R, Y(0)); ctx.stroke(); }
+  if (v.xmin < 0 && v.xmax > 0) { ctx.beginPath(); ctx.moveTo(X(0), T); ctx.lineTo(X(0), H - B); ctx.stroke(); }
+  ctx.save();
+  ctx.beginPath(); ctx.rect(L, T, (W - L - R) * P.progress, H - T - B); ctx.clip();
+  if (b.fill && b.series[0]) {
+    const s = b.series[0];
+    ctx.fillStyle = CSSV('--fill'); ctx.beginPath(); let open = false;
+    for (let i = 0; i < s.x.length; i++) {
+      const x = s.x[i], y = s.y[i];
+      if (x < b.fill[0] || x > b.fill[1] || y == null) continue;
+      if (!open) { ctx.moveTo(X(x), Y(0)); open = true; }
+      ctx.lineTo(X(x), Y(Math.max(v.ymin, Math.min(v.ymax, y))));
+    }
+    ctx.lineTo(X(b.fill[1]), Y(0)); ctx.closePath(); ctx.fill();
+  }
+  const span = v.ymax - v.ymin;
+  b.series.forEach((s, si) => {
+    ctx.strokeStyle = colors[si % 4]; ctx.lineWidth = 2.6; ctx.lineJoin = ctx.lineCap = 'round';
+    ctx.beginPath(); let pen = false, prev = null;
+    for (let i = 0; i < s.x.length; i++) {
+      const y = s.y[i];
+      if (y == null || !isFinite(y)) { pen = false; prev = null; continue; }
+      if (prev != null && Math.abs(y - prev) > span * 1.5 && Math.sign(y) !== Math.sign(prev)) pen = false;
+      const py = Y(Math.max(v.ymin - span * 2, Math.min(v.ymax + span * 2, y)));
+      if (pen) ctx.lineTo(X(s.x[i]), py); else ctx.moveTo(X(s.x[i]), py);
+      pen = true; prev = y;
+    }
+    ctx.stroke();
+  });
+  // отметки
+  for (const m of (b.marks || [])) {
+    if (m.x < v.xmin || m.x > v.xmax || m.y < v.ymin || m.y > v.ymax) continue;
+    const px = X(m.x), py = Y(m.y);
+    ctx.fillStyle = CSSV('--card'); ctx.strokeStyle = m.kind === 'cross' ? colors[1] : colors[0]; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    if (m.kind === 'max' || m.kind === 'min') {
+      const d = m.kind === 'max' ? -1 : 1;
+      ctx.moveTo(px, py + d * 7); ctx.lineTo(px - 6.5, py - d * 5); ctx.lineTo(px + 6.5, py - d * 5); ctx.closePath();
+    } else if (m.kind === 'cross') {
+      ctx.moveTo(px, py - 7); ctx.lineTo(px + 7, py); ctx.lineTo(px, py + 7); ctx.lineTo(px - 7, py); ctx.closePath();
+    } else ctx.arc(px, py, 5.5, 0, 7);
+    ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+  // подпись выбранной точки
+  if (P.sel) {
+    const { x, y, label } = P.sel;
+    if (y >= v.ymin && y <= v.ymax) {
+      ctx.strokeStyle = muted; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(X(x), T); ctx.lineTo(X(x), H - B); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = colors[0]; ctx.beginPath(); ctx.arc(X(x), Y(y), 4.5, 0, 7); ctx.fill();
+    }
+    const txt = (label ? label + ':  ' : '') + 'x = ' + fmtPt(x) + ',  y = ' + fmtPt(y);
+    ctx.font = '600 12.5px system-ui, sans-serif';
+    const tw = ctx.measureText(txt).width + 16;
+    const bx = Math.min(W - R - tw, Math.max(L, X(x) - tw / 2));
+    ctx.fillStyle = CSSV('--card'); ctx.strokeStyle = line;
+    roundRect(ctx, bx, T + 4, tw, 24, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = text; ctx.textAlign = 'left'; ctx.fillText(txt, bx + 8, T + 20);
+  }
+}
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+const MARK_NAMES = { root: 'нуль', max: 'максимум', min: 'минимум', cross: 'пересечение' };
+
+function attachGestures(P, cv, full) {
+  const pts = new Map();
+  let start = null, moved = false, axisLock = null, lastTap = 0;
+  const redraw = () => drawPlot(P, full ? cv : null);
+  cv.addEventListener('pointerdown', e => {
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    cv.setPointerCapture(e.pointerId);
+    start = { view: { ...P.view }, pts: new Map([...pts].map(([k, v]) => [k, { ...v }])) };
+    moved = false; axisLock = null;
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId) || !start) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const r = cv.getBoundingClientRect(), v0 = start.view;
+    const wx = (v0.xmax - v0.xmin) / r.width, wy = (v0.ymax - v0.ymin) / r.height;
+    if (pts.size >= 2 && start.pts.size >= 2) {
+      const [a0, b0] = [...start.pts.values()], [a1, b1] = [...pts.values()];
+      const d0 = Math.hypot(b0.x - a0.x, b0.y - a0.y) || 1, d1 = Math.hypot(b1.x - a1.x, b1.y - a1.y) || 1;
+      const k = d0 / d1;
+      const cx = ((a0.x + b0.x) / 2 - r.left) / r.width, cy = ((a0.y + b0.y) / 2 - r.top) / r.height;
+      const fx = v0.xmin + cx * (v0.xmax - v0.xmin), fy = v0.ymax - cy * (v0.ymax - v0.ymin);
+      const mx = ((a1.x + b1.x) / 2 - (a0.x + b0.x) / 2) * wx * k, my = ((a1.y + b1.y) / 2 - (a0.y + b0.y) / 2) * wy * k;
+      P.view = { xmin: fx - (fx - v0.xmin) * k - mx, xmax: fx + (v0.xmax - fx) * k - mx,
+                 ymin: fy - (fy - v0.ymin) * k + my, ymax: fy + (v0.ymax - fy) * k + my };
+      moved = true; redraw(); e.preventDefault();
+    } else {
+      const s0 = [...start.pts.values()][0], dx = e.clientX - s0.x, dy = e.clientY - s0.y;
+      if (!axisLock && Math.hypot(dx, dy) > 8) axisLock = (full || Math.abs(dx) > Math.abs(dy)) ? 'pan' : 'scroll';
+      if (axisLock === 'pan') {
+        P.view = { xmin: v0.xmin - dx * wx, xmax: v0.xmax - dx * wx,
+                   ymin: full ? v0.ymin + dy * wy : v0.ymin, ymax: full ? v0.ymax + dy * wy : v0.ymax };
+        moved = true; redraw();
+      }
+    }
+  });
+  const end = e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId);
+    if (pts.size > 0) { start = { view: { ...P.view }, pts: new Map([...pts].map(([k, v]) => [k, { ...v }])) }; return; }
+    if (moved) requestReplot(P);
+    else if (e.type === 'pointerup') {
+      const now = Date.now();
+      if (now - lastTap < 300) { resetView(P); lastTap = 0; return; }
+      lastTap = now;
+      pick(P, cv, e); redraw();
+    }
+    start = null;
+  };
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+}
+
+function pick(P, cv, e) {
+  const r = cv.getBoundingClientRect(), v = P.view;
+  const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+  const x = v.xmin + fx * (v.xmax - v.xmin), y = v.ymax - fy * (v.ymax - v.ymin);
+  let best = null, bd = 26;
+  for (const m of (P.data.marks || [])) {
+    const dx = (m.x - x) / (v.xmax - v.xmin) * r.width, dy = (m.y - y) / (v.ymax - v.ymin) * r.height;
+    const d = Math.hypot(dx, dy);
+    if (d < bd) { bd = d; best = m; }
+  }
+  if (best) { P.sel = { x: best.x, y: best.y, label: MARK_NAMES[best.kind] }; return; }
+  const s = P.data.series[0];
+  let bi = 0, bdx = Infinity;
+  s.x.forEach((xx, i) => { const d = Math.abs(xx - x); if (d < bdx && s.y[i] != null) { bdx = d; bi = i; } });
+  P.sel = s.y[bi] != null ? { x: s.x[bi], y: s.y[bi] } : null;
+}
+
+function resetView(P) {
+  P.view = { ...P.home }; P.sel = null;
+  requestReplot(P, true);
+  drawPlot(P); if (FS && FS.id === P.id) drawPlot(P, FS.cv);
+}
+let replotTimer = null;
+function requestReplot(P, toHome) {
+  clearTimeout(replotTimer);
+  replotTimer = setTimeout(() => {
+    if (!P.data.src) return;
+    const v = P.view;
+    A.replot(P.id, JSON.stringify({ src: P.data.src, var: P.data.var, labels: P.data.series.map(s => s.label),
+      fill: P.data.fill || null, xmin: v.xmin, xmax: v.xmax, ymin: v.ymin, ymax: v.ymax }));
+  }, toHome ? 0 : 250);
+}
+/* вызывается из Kotlin, когда ядро пересчитало точки */
+function onReplot(id, json) {
+  const P = PLOTS[id]; if (!P) return;
+  let d; try { d = JSON.parse(json); } catch (e) { return; }
+  if (!d.series) return;
+  P.data = { ...P.data, series: d.series, marks: d.marks };
+  drawPlot(P); if (FS && FS.id === id) drawPlot(P, FS.cv);
+}
+
+let FS = null;
+function openFullscreen(id) {
+  const P = PLOTS[id];
+  const el = document.createElement('div'); el.id = 'fs';
+  el.innerHTML = `<div class="fsbar"><button class="back press" style="margin:0">✕ Закрыть</button><div class="sp">${esc(P.title)}</div>
+    <button class="act press">⟲</button></div><div class="fsc"><canvas></canvas></div>`;
+  document.body.appendChild(el);
+  const cv = el.querySelector('canvas');
+  FS = { id, el, cv };
+  el.querySelector('.back').onclick = closeFullscreen;
+  el.querySelector('.act').onclick = () => resetView(P);
+  attachGestures(P, cv, true);
+  A.fullscreen(true);
+  setTimeout(() => drawPlot(P, cv), 60);
+  setTimeout(() => drawPlot(P, cv), 400);  // после поворота экрана
+}
+function closeFullscreen() {
+  if (!FS) return false;
+  const P = PLOTS[FS.id];
+  FS.el.remove(); FS = null;
+  A.fullscreen(false);
+  if (P) setTimeout(() => drawPlot(P), 300);
+  return true;
+}
+window.addEventListener('resize', () => { if (FS) drawPlot(PLOTS[FS.id], FS.cv); });
+
+function barsBlock(b) {
+  const wrap = document.createElement('div'); wrap.className = 'blk';
+  const cv = document.createElement('canvas'); cv.className = 'plot';
+  wrap.appendChild(cv);
+  let prog = 0;
+  const draw = () => {
+    const [ctx, W, H] = setupCanvas(cv, 210);
+    const L = 8, R = 8, T = 20, B = 22, vals = b.values, n = vals.length;
+    const vmax = Math.max(0, ...vals), vmin = Math.min(0, ...vals), span = (vmax - vmin) || 1;
+    const Y = v => T + (vmax - v) / span * (H - T - B), bw = (W - L - R) / n;
+    ctx.clearRect(0, 0, W, H);
+    ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center';
+    vals.forEach((v, i) => {
+      const x = L + i * bw + bw * .15, w = bw * .7, y0 = Y(0), y1 = Y(v * prog);
+      const g = ctx.createLinearGradient(0, Math.min(y0, y1), 0, Math.max(y0, y1));
+      g.addColorStop(0, CSSV('--c1')); g.addColorStop(1, CSSV('--navy'));
+      ctx.fillStyle = g;
+      roundRect(ctx, x, Math.min(y0, y1), w, Math.max(2, Math.abs(y1 - y0)), Math.min(8, w / 2)); ctx.fill();
+      ctx.fillStyle = CSSV('--muted');
+      if (n <= 16) ctx.fillText(b.labels[i], x + w / 2, H - 6);
+      if (n <= 12 && prog === 1) {
+        const s = Math.abs(v) >= 1e6 ? v.toExponential(1) : (+v.toPrecision(4)).toString();
+        ctx.fillStyle = CSSV('--text'); ctx.fillText(s.replace('.', ','), x + w / 2, Math.min(y0, y1) - 5);
+      }
+    });
+  };
+  const t0 = performance.now();
+  const step = t => { prog = Math.min(1, (t - t0) / 700); prog = 1 - Math.pow(1 - prog, 3); draw(); if (prog < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+  window.addEventListener('resize', draw);
+  return wrap;
+}
+</script>
+</body>
+</html>
